@@ -441,10 +441,76 @@ clearHistoryBtn.addEventListener("click", () => {
 });
 
 // PWA
+function showUpdateBanner(onUpdate) {
+  const bar = document.createElement("div");
+  bar.style.position = "fixed";
+  bar.style.left = "12px";
+  bar.style.right = "12px";
+  bar.style.bottom = "12px";
+  bar.style.padding = "12px";
+  bar.style.borderRadius = "12px";
+  bar.style.border = "1px solid #232327";
+  bar.style.background = "#121214";
+  bar.style.color = "#f2f2f2";
+  bar.style.display = "flex";
+  bar.style.gap = "10px";
+  bar.style.alignItems = "center";
+  bar.style.justifyContent = "space-between";
+  bar.style.zIndex = "9999";
+
+  const text = document.createElement("div");
+  text.textContent = "Ny version tillgänglig.";
+
+  const btn = document.createElement("button");
+  btn.textContent = "Uppdatera";
+  btn.style.border = "1px solid #232327";
+  btn.style.background = "#4f8cff";
+  btn.style.color = "#0b0b0c";
+  btn.style.padding = "10px 12px";
+  btn.style.borderRadius = "12px";
+  btn.style.fontWeight = "650";
+  btn.style.cursor = "pointer";
+
+  btn.addEventListener("click", onUpdate);
+
+  bar.appendChild(text);
+  bar.appendChild(btn);
+  document.body.appendChild(bar);
+}
+
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", async () => {
     try {
-      await navigator.serviceWorker.register("./sw.js");
+      const reg = await navigator.serviceWorker.register("./sw.js");
+
+      // Om en ny SW finns i "waiting" direkt
+      if (reg.waiting) {
+        showUpdateBanner(() => {
+          reg.waiting.postMessage({ type: "SKIP_WAITING" });
+        });
+      }
+
+      // Om en ny SW installeras senare
+      reg.addEventListener("updatefound", () => {
+        const newWorker = reg.installing;
+        if (!newWorker) return;
+
+        newWorker.addEventListener("statechange", () => {
+          if (newWorker.state === "installed" && navigator.serviceWorker.controller) {
+            showUpdateBanner(() => {
+              newWorker.postMessage({ type: "SKIP_WAITING" });
+            });
+          }
+        });
+      });
+
+      // När SW tar över: ladda om så nya filer används direkt
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
     } catch {
       // ignore
     }
