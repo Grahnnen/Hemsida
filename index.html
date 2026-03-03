@@ -8,29 +8,25 @@
 
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="stylesheet" href="./styles.css" />
+  <meta name="description" content="Dela gemensamma kostnader efter lön + håll koll på personliga tjänster." />
 </head>
 
 <body>
   <main class="card">
     <header class="header">
       <h1>Utgiftskalkylator</h1>
-      <p class="muted">Fördelar utgifter proportionellt efter lön + håller historik.</p>
+      <p class="muted">Gemensamt delas efter lön. Personliga tjänster påverkar inte split.</p>
     </header>
 
-    <section class="grid" aria-label="Inmatning">
+    <section class="grid" aria-label="Inkomster">
       <label class="field">
-        <span>Person 1 lön (kr)</span>
+        <span>Wilma Lön</span>
         <input id="income1" inputmode="decimal" placeholder="t.ex. 30000" />
       </label>
 
       <label class="field">
-        <span>Person 2 lön (kr)</span>
+        <span>Robin Lön</span>
         <input id="income2" inputmode="decimal" placeholder="t.ex. 20000" />
-      </label>
-
-      <label class="field full">
-        <span>Engångsutgift (kr) (valfritt)</span>
-        <input id="expense" inputmode="decimal" placeholder="t.ex. 1000" />
       </label>
     </section>
 
@@ -42,64 +38,68 @@
 
     <p id="error" class="error" role="alert" aria-live="polite"></p>
 
-    <section class="results" aria-label="Resultat">
+    <section class="results" aria-label="Split resultat">
       <div class="result">
-        <h2>Person 1</h2>
+        <h2>Wilma</h2>
         <p class="big" id="p1Pay">—</p>
         <p class="muted" id="p1Share">—</p>
+        <p class="pill" id="p1Personal">Personliga tjänster: —</p>
+        <p class="pill" id="p1TotalAll">Totalt inkl. personligt: —</p>
       </div>
 
       <div class="result">
-        <h2>Person 2</h2>
+        <h2>Robin</h2>
         <p class="big" id="p2Pay">—</p>
         <p class="muted" id="p2Share">—</p>
+        <p class="pill" id="p2Personal">Personliga tjänster: —</p>
+        <p class="pill" id="p2TotalAll">Totalt inkl. personligt: —</p>
       </div>
     </section>
 
     <hr class="sep" />
 
-    <section aria-label="Återkommande tjänster">
+    <!-- GEMENSAMT -->
+    <section aria-label="Gemensamma kostnader">
       <div class="sectionHead">
-        <h2 class="h2">Tjänster (månad)</h2>
+        <h2 class="h2">Gemensamma kostnader</h2>
         <div class="row tight">
           <button id="saveSnapshotBtn" type="button" class="secondary">Spara i historik</button>
-          <button id="clearServicesBtn" type="button" class="secondary">Rensa tjänster</button>
+          <button id="clearSharedBtn" type="button" class="secondary">Rensa</button>
         </div>
       </div>
 
-      <form id="serviceForm" class="grid" autocomplete="off">
+      <form id="sharedForm" class="grid" autocomplete="off">
         <label class="field full">
           <span>Namn</span>
-          <input id="serviceName" placeholder="Netflix" />
+          <input id="sharedName" placeholder="Hyra / El / Mat / Internet" />
         </label>
 
         <label class="field">
           <span>Kostnad (kr)</span>
-          <input id="serviceCost" inputmode="decimal" placeholder="t.ex. 149" />
+          <input id="sharedCost" inputmode="decimal" placeholder="t.ex. 9500" />
         </label>
 
         <div class="field">
           <span>&nbsp;</span>
-          <button id="addServiceBtn" type="submit">Lägg till</button>
+          <button type="submit">Lägg till</button>
         </div>
       </form>
 
       <div class="listCard">
         <div class="listHeader">
-          <p class="muted">Lista</p>
-          <p class="muted right">Månadskostnad</p>
+          <p class="muted">Post</p>
+          <p class="muted right">Belopp</p>
         </div>
-
-        <ul id="servicesList" class="list" aria-label="Tjänstelista"></ul>
+        <ul id="sharedList" class="list" aria-label="Gemensam lista"></ul>
 
         <div class="totals">
           <div>
-            <p class="muted">Summa tjänster</p>
-            <p class="big" id="servicesTotal">—</p>
+            <p class="muted">Summa gemensamt</p>
+            <p class="big" id="sharedTotal">—</p>
           </div>
           <div class="right">
-            <p class="muted">Total att splittra (tjänster + engång)</p>
-            <p class="big" id="grandTotal">—</p>
+            <p class="muted">Detta delas efter lön</p>
+            <p class="pill">Påverkar splitten</p>
           </div>
         </div>
       </div>
@@ -107,6 +107,62 @@
 
     <hr class="sep" />
 
+    <!-- PERSONLIGT -->
+    <section aria-label="Personliga tjänster">
+      <div class="sectionHead">
+        <h2 class="h2">Personliga tjänster</h2>
+        <button id="clearPersonalBtn" type="button" class="secondary">Rensa</button>
+      </div>
+
+      <form id="personalForm" class="grid" autocomplete="off">
+        <label class="field full">
+          <span>Namn</span>
+          <input id="personalName" placeholder="Netflix / Spotify / Mobil" />
+        </label>
+
+        <label class="field">
+          <span>Kostnad</span>
+          <input id="personalCost" inputmode="decimal" placeholder="t.ex. 149" />
+        </label>
+
+        <label class="field">
+          <span>Vem betalar?</span>
+          <select id="personalOwner">
+            <option value="p1">Wilma</option>
+            <option value="p2">Robin</option>
+          </select>
+        </label>
+
+        <div class="field full">
+          <button type="submit">Lägg till</button>
+        </div>
+      </form>
+
+      <div class="listCard">
+        <div class="listHeader">
+          <p class="muted">Tjänst</p>
+          <p class="muted right">Belopp</p>
+        </div>
+        <ul id="personalList" class="list" aria-label="Personlig lista"></ul>
+
+        <div class="totals">
+          <div>
+            <p class="muted">Wilma personligt</p>
+            <p class="big" id="p1PersonalTotal">—</p>
+          </div>
+          <div class="right">
+            <p class="muted">Robin personligt</p>
+            <p class="big" id="p2PersonalTotal">—</p>
+          </div>
+        </div>
+      </div>
+
+      <p class="muted note">Personliga tjänster påverkar inte splitten. De visas bara i totalen per person.</p>
+    </section>
+
+    <hr class="sep" />
+
+    <!-- HISTORIK -->
     <section aria-label="Historik">
       <div class="sectionHead">
         <h2 class="h2">Historik</h2>
