@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#111111" />
+  <title>Utgiftskalkylator</title>
+
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+
+<body>
+  <main class="card">
+    <header class="header">
+      <h1>Utgiftskalkylator</h1>
+      <p class="muted">Fördelar utgifter proportionellt efter lön + håller historik.</p>
+    </header>
+
+    <section class="grid" aria-label="Inmatning">
+      <label class="field">
+        <span>Person 1 lön (kr)</span>
+        <input id="income1" inputmode="decimal" placeholder="t.ex. 30000" />
+      </label>
+
+      <label class="field">
+        <span>Person 2 lön (kr)</span>
+        <input id="income2" inputmode="decimal" placeholder="t.ex. 20000" />
+      </label>
+
+      <label class="field full">
+        <span>Engångsutgift (kr) (valfritt)</span>
+        <input id="expense" inputmode="decimal" placeholder="t.ex. 1000" />
+      </label>
+    </section>
+
+    <div class="row">
+      <button id="calcBtn" type="button">Räkna</button>
+      <button id="swapBtn" type="button" class="secondary">Byt plats</button>
+      <button id="resetBtn" type="button" class="secondary">Nollställ</button>
+    </div>
+
+    <p id="error" class="error" role="alert" aria-live="polite"></p>
+
+    <section class="results" aria-label="Resultat">
+      <div class="result">
+        <h2>Person 1</h2>
+        <p class="big" id="p1Pay">—</p>
+        <p class="muted" id="p1Share">—</p>
+      </div>
+
+      <div class="result">
+        <h2>Person 2</h2>
+        <p class="big" id="p2Pay">—</p>
+        <p class="muted" id="p2Share">—</p>
+      </div>
+    </section>
+
+    <hr class="sep" />
+
+    <section aria-label="Återkommande tjänster">
+      <div class="sectionHead">
+        <h2 class="h2">Tjänster (månad)</h2>
+        <div class="row tight">
+          <button id="saveSnapshotBtn" type="button" class="secondary">Spara i historik</button>
+          <button id="clearServicesBtn" type="button" class="secondary">Rensa tjänster</button>
+        </div>
+      </div>
+
+      <form id="serviceForm" class="grid" autocomplete="off">
+        <label class="field full">
+          <span>Namn</span>
+          <input id="serviceName" placeholder="Netflix" />
+        </label>
+
+        <label class="field">
+          <span>Kostnad (kr)</span>
+          <input id="serviceCost" inputmode="decimal" placeholder="t.ex. 149" />
+        </label>
+
+        <div class="field">
+          <span>&nbsp;</span>
+          <button id="addServiceBtn" type="submit">Lägg till</button>
+        </div>
+      </form>
+
+      <div class="listCard">
+        <div class="listHeader">
+          <p class="muted">Lista</p>
+          <p class="muted right">Månadskostnad</p>
+        </div>
+
+        <ul id="servicesList" class="list" aria-label="Tjänstelista"></ul>
+
+        <div class="totals">
+          <div>
+            <p class="muted">Summa tjänster</p>
+            <p class="big" id="servicesTotal">—</p>
+          </div>
+          <div class="right">
+            <p class="muted">Total att splittra (tjänster + engång)</p>
+            <p class="big" id="grandTotal">—</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="sep" />
+
+    <section aria-label="Historik">
+      <div class="sectionHead">
+        <h2 class="h2">Historik</h2>
+        <button id="clearHistoryBtn" type="button" class="secondary">Rensa historik</button>
+      </div>
+
+      <div class="listCard">
+        <ul id="historyList" class="list" aria-label="Historiklista"></ul>
+      </div>
+    </section>
+
+    <footer class="footer muted">
+      <span id="installHint"></span>
+      <span class="dot">•</span>
+      <span>Offline-stöd: på</span>
+    </footer>
+  </main>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
